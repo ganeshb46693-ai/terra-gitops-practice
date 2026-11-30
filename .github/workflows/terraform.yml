@@ -1,18 +1,39 @@
-
 name: 'Terraform'
 
 on:
   push:
-    branches: ["main"]
+    branches: ["dev"]
 
+  pull_request:
+
+  workflow_dispatch:
+    inputs:
+      username:
+        description: "Enter username"
+        required: true
+        type: string
+
+      environment:
+        description: "Select environment"
+        required: true
+        type: choice
+        options:
+          - dev
+          - staging
+          - production
+
+      deploy:
+        description: "Deploy?"
+        required: true
+        type: boolean
 
 env:
   AWS_ACCESS_KEY: ${{ secrets.AWS_ACCESS_KEY }}
   AWS_SECRET_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-  
+
 permissions:
   contents: read
-  id-token: write 
+  id-token: write
 
 jobs:
   terraform:
@@ -33,7 +54,6 @@ jobs:
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v1
 
-        
       # Initialize Terraform
       - name: Terraform Init
         run: terraform init
